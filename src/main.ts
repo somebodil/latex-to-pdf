@@ -8,21 +8,6 @@ import { engineChoiceOf, engineFor, ENGINES, type Engine, type EngineChoice, typ
 import { askedPdfOf, isLatexNote, latexOf, pdfPathOf, programOf } from "./latex.ts";
 import { samePdf } from "./pdf.ts";
 
-/**
- * What a program that runs Obsidian without its window leaves in the page
- * for a command: owpr, as `window.owpr`, and as `window.obsidianCmdRunner`
- * when it had its first name. It is not there when a person runs the
- * command.
- */
-interface Runner {
-  /** What the run was given: `latex.notes` names the notes to build, in place of every note that is named `.tex.md` */
-  args: Record<string, unknown>;
-  claim(): void;
-  done(result?: unknown): void;
-  fail(error: unknown): void;
-  log(message: string): void;
-}
-
 interface Settings {
   /** The LaTeX program for a document that asks for none: a name, or the whole path of a file */
   program: string;
@@ -51,10 +36,8 @@ const fetchUrl: Fetch = async (url) => {
 
 /** What came of one note */
 interface Built {
-  note: string;
   pdf: string;
   pages: number | null;
-  bytes: number;
   /** False when the PDF that was there is the same but for the time it was made, and was left as it is */
   written: boolean;
   /** What built it: the LaTeX program of the computer, or the engine that comes with the plugin */
@@ -97,7 +80,7 @@ export default class LatexToPdfPlugin extends Plugin {
       id: "build",
       name: "Build the PDF of every LaTeX note",
       icon: "files",
-      callback: () => void this.buildAll(),
+      callback: () => void this.byHand(this.latexNotes()),
     });
     this.addSettingTab(new LatexToPdfSettingTab(this.app, this));
   }
@@ -137,42 +120,7 @@ export default class LatexToPdfPlugin extends Plugin {
       .sort((a, b) => (a.path < b.path ? -1 : 1));
   }
 
-  private async buildAll(): Promise<void> {
-    const page = window as unknown as { owpr?: Runner; obsidianCmdRunner?: Runner };
-    const runner = page.owpr ?? page.obsidianCmdRunner;
-    if (runner === undefined) {
-      await this.byHand(this.latexNotes());
-      return;
-    }
-    runner.claim();
-    try {
-      const started = Date.now();
-      const asked = (runner.args.latex as { notes?: unknown } | undefined)?.notes;
-      const notes = Array.isArray(asked) ? asked.map((path) => this.noteAt(String(path))) : this.latexNotes();
-      if (notes.length === 0) {
-        throw new Error("There is no LaTeX note to build: none is named `.tex.md`, and none was named for the run.");
-      }
-      const built: Built[] = [];
-      for (const note of notes) {
-        const one = await this.build(note);
-        runner.log(`${one.pdf}: ${one.pages === null ? "" : `${String(one.pages)} pages, `}${String(one.bytes)} bytes${one.written ? "" : ", the same as before"}, ${engineSaid(one)}`);
-        built.push(one);
-      }
-      runner.done({ built, seconds: Math.round((Date.now() - started) / 100) / 10 });
-    } catch (error) {
-      runner.fail(error);
-    }
-  }
-
-  private noteAt(path: string): TFile {
-    const file = this.app.vault.getAbstractFileByPath(path);
-    if (!(file instanceof TFile) || file.extension !== "md") {
-      throw new Error(`There is no note "${path}".`);
-    }
-    return file;
-  }
-
-  /** Builds for a person: says what is going on, and what came of it */
+  /** Builds, and says what is going on and what came of it */
   private async byHand(notes: TFile[]): Promise<void> {
     if (notes.length === 0) {
       new Notice("There is no LaTeX note: a note that is named as Name.tex.md is one.", 8000);
@@ -243,7 +191,7 @@ export default class LatexToPdfPlugin extends Plugin {
     } else {
       await vault.createBinary(path, data);
     }
-    return { note: note.path, pdf: path, pages: made.pages, bytes: made.pdf.byteLength, written, engine, ...(made.fetched === undefined ? {} : { fetched: made.fetched }) };
+    return { pdf: path, pages: made.pages, written, engine, ...(made.fetched === undefined ? {} : { fetched: made.fetched }) };
   }
 }
 

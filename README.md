@@ -86,18 +86,6 @@ The files of the service are used as they come: they are not checked against any
 - A PDF that comes out the same as the one that is there, but for the time it was made, is not written again. So a vault that is synced or kept in version control does not get a changed file with every build.
 - The program is looked for where the path of the computer says, and in the places TeX Live, MacTeX and Homebrew install to: an app that is started from the dock is not told the path a terminal has. The settings take the whole path of a program as well.
 
-## Building without the window
-
-With [owpr](https://github.com/somebodil/ow-plugin-runner), a PDF is built by a script or on a build server, with the LaTeX program that is installed there or with the built-in engine:
-
-```sh
-owpr --vault notes --plugin path/to/latex-to-pdf --command latex-to-pdf:build
-```
-
-The run builds every note that is named `.tex.md`, or the notes it is given: `--arg 'latex={"notes":["Papers/Resume.tex.md"]}'`. It gives back each PDF with its pages and size, what built it (`"engine": "installed"` or `"built-in"`) and how many bytes the built-in engine fetched for it, and fails when a document has an error or no LaTeX note is found. Named before the command of another plugin, it makes the PDF that the other then uses: as a site that holds the PDF.
-
-A plugin that is brought with `--plugin` is taken out after the run, and what the built-in engine has kept goes with it: every run then fetches all files again. Install the plugin in the vault to keep them. The engine is chosen with the settings: `--settings latex-to-pdf=settings.json`, with `{"engine": "installed"}` for a build server that must not use the built-in engine.
-
 ## Limits
 
 - **No bibliography run with the installed program.** `bibtex` and `biber` are not started, so a document with citations from a `.bib` file comes out without them. The built-in engine runs a BibTeX of its own after each run: with it, the citations of a `.bib` file beside the note are in the PDF. It has no `biber`.
@@ -105,8 +93,8 @@ A plugin that is brought with `--plugin` is taken out after the run, and what th
 
 ## What was tried, and what was not
 
-- **Tried** in Obsidian 1.15.1 on a Mac with the `pdflatex` of TeX Live, through owpr (then obsidian-cmd-runner): a résumé of two pages with nine packages, built into the PDF beside its note and, with the property `pdf`, into one at the top of the vault, the same text as the PDF made from it elsewhere. A second build left the PDF as it was.
-- **Tried with the built-in engine** in Obsidian 1.15.1 on Linux (arm64) with no LaTeX installed, through owpr (then obsidian-cmd-runner): the same résumé, with the same text as a program reads it, the same outline, the same lines and pages, and each letter within about a third of a point (0.12 mm) of where the `pdflatex` of the Mac puts it: up and down the same, and sideways further off in some lines, after a space; a second build, which left the PDF as it was; a build with the network cut, from what was kept; a document with an error, which fails with the error and its line; a document that asks for `xelatex`; a document that takes in a `.tex` file, pictures and a `.bib` file from the folder of its note; and a document that never ends, which is stopped.
+- **Tried** in Obsidian 1.15.1 on a Mac with the `pdflatex` of TeX Live: a résumé of two pages with nine packages, built into the PDF beside its note and, with the property `pdf`, into one at the top of the vault, the same text as the PDF made from it elsewhere. A second build left the PDF as it was.
+- **Tried with the built-in engine** in Obsidian 1.15.1 on Linux (arm64) with no LaTeX installed: the same résumé, with the same text as a program reads it, the same outline, the same lines and pages, and each letter within about a third of a point (0.12 mm) of where the `pdflatex` of the Mac puts it: up and down the same, and sideways further off in some lines, after a space; a second build, which left the PDF as it was; a build with the network cut, from what was kept; a document with an error, which fails with the error and its line; a document that asks for `xelatex`; a document that takes in a `.tex` file, pictures and a `.bib` file from the folder of its note; and a document that never ends, which is stopped.
 - **On a Mac** with a `pdflatex` installed and Obsidian 1.15.1: the installed program is still what builds, and leaves the PDF that is there as it is; set to the built-in engine, the same résumé is built in 33 seconds the first time and in under a second after.
 - **Not tried:** the commands by hand in the window, `xelatex` and `lualatex`, Windows, the installed program on Linux, a document that takes in files with the installed program, and the built-in engine on macOS and Windows.
 
