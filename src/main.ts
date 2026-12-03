@@ -10,7 +10,7 @@ import { samePdf } from "./pdf.ts";
 
 /**
  * What a program that runs Obsidian without its window leaves in the page
- * for a command: owr, as `window.owr`, and as `window.obsidianCmdRunner`
+ * for a command: owpr, as `window.owpr`, and as `window.obsidianCmdRunner`
  * when it had its first name. It is not there when a person runs the
  * command.
  */
@@ -138,8 +138,8 @@ export default class LatexToPdfPlugin extends Plugin {
   }
 
   private async buildAll(): Promise<void> {
-    const page = window as unknown as { owr?: Runner; obsidianCmdRunner?: Runner };
-    const runner = page.owr ?? page.obsidianCmdRunner;
+    const page = window as unknown as { owpr?: Runner; obsidianCmdRunner?: Runner };
+    const runner = page.owpr ?? page.obsidianCmdRunner;
     if (runner === undefined) {
       await this.byHand(this.latexNotes());
       return;
