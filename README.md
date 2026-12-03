@@ -88,7 +88,7 @@ The files of the service are used as they come: they are not checked against any
 
 ## Building without the window
 
-With [owr](https://github.com/somebodil/owr), a PDF is built by a script or on a build server, with the LaTeX program that is installed there or with the built-in engine:
+With [owr](https://github.com/somebodil/ow-cli), a PDF is built by a script or on a build server, with the LaTeX program that is installed there or with the built-in engine:
 
 ```sh
 owr --vault notes --plugin path/to/latex-to-pdf --command latex-to-pdf:build
