@@ -88,10 +88,10 @@ The files of the service are used as they come: they are not checked against any
 
 ## Building without the window
 
-With [obsidian-cmd-runner](https://github.com/somebodil/obsidian-cmd-runner), a PDF is built by a script or on a build server, with the LaTeX program that is installed there or with the built-in engine:
+With [owr](https://github.com/somebodil/owr), a PDF is built by a script or on a build server, with the LaTeX program that is installed there or with the built-in engine:
 
 ```sh
-obsidian-cmd-runner --vault notes --plugin path/to/latex-to-pdf --command latex-to-pdf:build
+owr --vault notes --plugin path/to/latex-to-pdf --command latex-to-pdf:build
 ```
 
 The run builds every note that is named `.tex.md`, or the notes it is given: `--arg 'latex={"notes":["Papers/Resume.tex.md"]}'`. It gives back each PDF with its pages and size, what built it (`"engine": "installed"` or `"built-in"`) and how many bytes the built-in engine fetched for it, and fails when a document has an error or no LaTeX note is found. Named before the command of another plugin, it makes the PDF that the other then uses: as a site that holds the PDF.
@@ -105,8 +105,8 @@ A plugin that is brought with `--plugin` is taken out after the run, and what th
 
 ## What was tried, and what was not
 
-- **Tried** in Obsidian 1.15.1 on a Mac with the `pdflatex` of TeX Live, through obsidian-cmd-runner: a résumé of two pages with nine packages, built into the PDF beside its note and, with the property `pdf`, into one at the top of the vault, the same text as the PDF made from it elsewhere. A second build left the PDF as it was.
-- **Tried with the built-in engine** in Obsidian 1.15.1 on Linux (arm64) with no LaTeX installed, through obsidian-cmd-runner: the same résumé, with the same text as a program reads it, the same outline, the same lines and pages, and each letter within about a third of a point (0.12 mm) of where the `pdflatex` of the Mac puts it: up and down the same, and sideways further off in some lines, after a space; a second build, which left the PDF as it was; a build with the network cut, from what was kept; a document with an error, which fails with the error and its line; a document that asks for `xelatex`; a document that takes in a `.tex` file, pictures and a `.bib` file from the folder of its note; and a document that never ends, which is stopped.
+- **Tried** in Obsidian 1.15.1 on a Mac with the `pdflatex` of TeX Live, through owr (then obsidian-cmd-runner): a résumé of two pages with nine packages, built into the PDF beside its note and, with the property `pdf`, into one at the top of the vault, the same text as the PDF made from it elsewhere. A second build left the PDF as it was.
+- **Tried with the built-in engine** in Obsidian 1.15.1 on Linux (arm64) with no LaTeX installed, through owr (then obsidian-cmd-runner): the same résumé, with the same text as a program reads it, the same outline, the same lines and pages, and each letter within about a third of a point (0.12 mm) of where the `pdflatex` of the Mac puts it: up and down the same, and sideways further off in some lines, after a space; a second build, which left the PDF as it was; a build with the network cut, from what was kept; a document with an error, which fails with the error and its line; a document that asks for `xelatex`; a document that takes in a `.tex` file, pictures and a `.bib` file from the folder of its note; and a document that never ends, which is stopped.
 - **On a Mac** with a `pdflatex` installed and Obsidian 1.15.1: the installed program is still what builds, and leaves the PDF that is there as it is; set to the built-in engine, the same résumé is built in 33 seconds the first time and in under a second after.
 - **Not tried:** the commands by hand in the window, `xelatex` and `lualatex`, Windows, the installed program on Linux, a document that takes in files with the installed program, and the built-in engine on macOS and Windows.
 
