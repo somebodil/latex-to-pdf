@@ -1,6 +1,7 @@
 /** Reading the LaTeX out of a note, and reading what the LaTeX program says. Nothing here touches a file, so it is tested with plain Node.js. */
 
-const FENCE = /^(`{3,}|~{3,})[ \t]*([^\n`]*)\n([\s\S]*?)\n\1[ \t]*$/gm;
+// A block may be empty: it then has no line between its fences
+const FENCE = /^(`{3,}|~{3,})[ \t]*([^\n`]*)\n(?:([\s\S]*?)\n)??\1[ \t]*$/gm;
 
 /**
  * The LaTeX document a note holds, or null when it holds none.

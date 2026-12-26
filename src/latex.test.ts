@@ -16,6 +16,11 @@ describe("latexOf", () => {
     assert.equal(latexOf(note), document + "\n");
   });
 
+  it("passes over an empty block", () => {
+    assert.equal(latexOf(`\`\`\`js\n\`\`\`\n\nWords.\n\n\`\`\`latex\n${document}\n\`\`\`\n`), document + "\n");
+    assert.equal(latexOf(`\`\`\`\n\n\`\`\`\n\`\`\`\n${document}\n\`\`\`\n`), document + "\n");
+  });
+
   it("takes a note that is nothing but the document, without its properties", () => {
     assert.equal(latexOf(`---\ntype: private\n---\n${document}\n`), document + "\n");
   });

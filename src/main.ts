@@ -137,7 +137,7 @@ export default class LatexToPdfPlugin extends Plugin {
         failed.push(`${note.path}\n${error instanceof Error ? error.message : String(error)}`);
       }
     }
-    const said = done.map((one) => `${one.pdf}${one.pages === null ? "" : `: ${String(one.pages)} pages`}${one.written ? "" : " (the same as before)"}, ${engineSaid(one)}`);
+    const said = done.map((one) => `${one.pdf}${one.pages === null ? "" : `: ${String(one.pages)} ${one.pages === 1 ? "page" : "pages"}`}${one.written ? "" : " (the same as before)"}, ${engineSaid(one)}`);
     notice.setMessage([...(said.length > 0 ? ["Built:", ...said] : []), ...(failed.length > 0 ? ["Not built:", ...failed] : [])].join("\n"));
     window.setTimeout(() => notice.hide(), failed.length > 0 ? 20_000 : 6000);
   }
