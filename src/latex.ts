@@ -86,7 +86,7 @@ export function errorOf(log: string): string {
 }
 
 /** The LaTeX programs a note may ask for. A note names a program, and never the place of one. */
-export const PROGRAMS = ["pdflatex", "xelatex", "lualatex"] as const;
+const PROGRAMS = ["pdflatex", "xelatex", "lualatex"] as const;
 export type Program = (typeof PROGRAMS)[number];
 
 /**

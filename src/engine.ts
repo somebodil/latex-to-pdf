@@ -136,7 +136,7 @@ export function isOfTheRun(name: string): boolean {
 }
 
 /** Where the files of TeX are kept, from the cache folder */
-export const TEX_CACHE = "tex";
+const TEX_CACHE = "tex";
 
 /** The list of what is kept: for each key the name the engine saves the file under, or null for a file the host does not have */
 export const TEX_INDEX = `${TEX_CACHE}/index.json`;
