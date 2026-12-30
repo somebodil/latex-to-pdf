@@ -87,13 +87,15 @@ describe("isTexName and isOfTheRun", () => {
 });
 
 describe("namesBeside", () => {
-  it("tries a name that has no ending with the ending of its kind first", () => {
+  it("tries a name with the ending of its kind first", () => {
     assert.deepEqual(namesBeside({ key: "26/part", name: "part" }), ["part.tex", "part"]);
     assert.deepEqual(namesBeside({ key: "6/refs", name: "refs" }), ["refs.bib", "refs"]);
+    assert.deepEqual(namesBeside({ key: "26/part.one", name: "part.one" }), ["part.one.tex", "part.one"]);
+    assert.deepEqual(namesBeside({ key: "26/square.png", name: "square.png" }), ["square.png.tex", "square.png"]);
   });
 
-  it("takes a name with an ending as it is, and a kind a document has no files of", () => {
-    assert.deepEqual(namesBeside({ key: "26/square.png", name: "square.png" }), ["square.png"]);
+  it("takes a name that has that ending as it is, and a kind a document has no files of", () => {
+    assert.deepEqual(namesBeside({ key: "26/part.one.tex", name: "part.one.tex" }), ["part.one.tex"]);
     assert.deepEqual(namesBeside({ key: "3/cmr10", name: "cmr10" }), ["cmr10"]);
     assert.deepEqual(namesBeside({ key: "pk/600/cmr10", name: "cmr10" }), ["cmr10"]);
   });
@@ -167,6 +169,12 @@ describe("passes", () => {
     ]);
     await assert.rejects(passes(run, 4), { message: "! Undefined control sequence.\nl.21 Words of the \\nope\n!  ==> Fatal error occurred, no output PDF file produced!" });
     assert.equal(asked(), 2);
+  });
+
+  it("says that a document has no pages, also when the engine gives an empty PDF for it", async () => {
+    for (const none of [null, new Uint8Array()]) {
+      await assert.rejects(passes(engine([{ pdf: none, log: "(main.aux) )\nNo pages of output.\n" }]).run, 4), /^Error: The document has no pages/);
+    }
   });
 
   it("says that the engine failed when it wrote nothing", async () => {

@@ -64,23 +64,27 @@ export function pdfPathOf(notePath: string, asked: string | null = null): string
   return parts.some((part) => part === "" || part === "." || part === ".." || part !== part.trim() || part.startsWith(".")) ? null : path;
 }
 
+/** The first line of an error: it starts with an exclamation mark, or with the file and the number of the line */
+function isError(line: string): boolean {
+  return line.startsWith("!") || /^([A-Za-z]:)?[^:]+\.\w+:\d+: /.test(line);
+}
+
 /**
- * What went wrong, from what the LaTeX program wrote: its errors start with
- * an exclamation mark, or with the name of the file and a line number, and
- * the line after says where. The first few are enough to find the mistake.
+ * What went wrong, from what the LaTeX program wrote: its errors, each with
+ * the line of the document, which comes after what TeX has to say of the
+ * error (`l.12 \nope`). The first few are enough to find the mistake.
  */
 export function errorOf(log: string): string {
   const lines = log.replace(/\r\n/g, "\n").split("\n");
   const found: string[] = [];
   for (let at = 0; at < lines.length && found.length < 6; at++) {
     const line = lines[at] ?? "";
-    if (line.startsWith("!") || /^[^\s:]+\.tex:\d+: /.test(line)) {
+    if (isError(line) || (found.length > 0 && /^l\.\d+/.test(line))) {
       found.push(line.trim());
-      const where = (lines[at + 1] ?? "").trim();
-      if (/^l\.\d+/.test(where)) {
-        found.push(where);
-      }
     }
+  }
+  if (found.length === 0 && lines.some((line) => line.startsWith("No pages of output"))) {
+    return "The document has no pages: nothing in it is set on a page.";
   }
   return found.length > 0 ? found.join("\n") : lines.slice(-8).join("\n").trim();
 }

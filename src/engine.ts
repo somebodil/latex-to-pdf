@@ -92,12 +92,12 @@ const ENDINGS: Record<string, string> = { "26": ".tex", "6": ".bib", "7": ".bst"
 
 /**
  * The names under which a file that is asked for is looked for beside the
- * note. A name with no ending is tried with the ending of its kind first, as
- * TeX does it: `\input{part}` asks for `part`, and means `part.tex`.
+ * note. A name is tried with the ending of its kind first, as TeX does it:
+ * `\input{part}` asks for `part`, and means `part.tex`.
  */
 export function namesBeside(asked: Asked): string[] {
   const ending = ENDINGS[asked.key.slice(0, asked.key.indexOf("/"))];
-  return ending === undefined || asked.name.includes(".") ? [asked.name] : [asked.name + ending, asked.name];
+  return ending === undefined || asked.name.endsWith(ending) ? [asked.name] : [asked.name + ending, asked.name];
 }
 
 /**
@@ -146,7 +146,7 @@ export function cachePathOf(asked: Asked): string {
   return `${TEX_CACHE}/${asked.key}`;
 }
 
-/** What one run of the built-in engine gave: no PDF when the document has an error */
+/** What one run of the built-in engine gave: no PDF when the document has an error, and none or an empty one when it has no pages */
 export interface Pass {
   pdf: Uint8Array | null;
   log: string;
@@ -168,7 +168,7 @@ export async function passes(run: () => Promise<Pass>, most: number): Promise<Co
   let before: Uint8Array | null = null;
   for (let runs = 1; ; runs++) {
     const { pdf, log } = await run();
-    if (pdf === null) {
+    if (pdf === null || pdf.length === 0) {
       throw new Error(errorOf(log) || "The built-in engine ended with an error.");
     }
     if (runs >= most || (before !== null && samePdf(before, pdf) && !wantsAnotherRun(log))) {

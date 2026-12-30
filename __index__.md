@@ -9,6 +9,7 @@ type: meta
 ## 목록
 
 - `src/`: 플러그인 코드 (명령, 설치된 LaTeX와 내장 엔진으로 빌드, 엔진 파일의 고정값).
+- `e2e/`: 진짜 Obsidian에서 두 엔진으로 빌드해 보는 시험.
 - `README.md`, `LICENSE`.
 - `manifest.json`, `versions.json`: Obsidian 플러그인의 정보와 버전별 최소 Obsidian 버전.
 - `package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs`, `eslint.config.mjs`: 빌드·검사 설정.

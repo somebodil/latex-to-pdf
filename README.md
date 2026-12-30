@@ -13,6 +13,12 @@ Not made by Obsidian.
     - A LaTeX program on that computer: [TeX Live](https://tug.org/texlive/), [MacTeX](https://tug.org/mactex/) or [MiKTeX](https://miktex.org), with the packages your documents use. Where there is one, it is used.
     - No LaTeX at all, and the network for the first build of a document: the [built-in engine](#the-built-in-engine) then builds it.
 
+## Installation
+
+In Obsidian, go to **Settings → Community plugins**, choose **Browse**, search for **LaTeX to PDF**, install it and enable it.
+
+By hand: put `main.js` and `manifest.json` of the [latest release](https://github.com/somebodil/latex-to-pdf/releases/latest) into the folder `.obsidian/plugins/latex-to-pdf` of your vault, and enable the plugin in the same place.
+
 ## The note
 
 ````markdown
@@ -80,7 +86,7 @@ The files of the service are used as they come: they are not checked against any
 ## How a PDF is built
 
 - The program runs in a folder of its own, which is gone afterwards. Nothing but the PDF comes to the vault. The built-in engine runs in a worker of Obsidian and writes into memory only.
-- It runs again while what one run leaves for the next still changes, at most four times: the numbers of pages and sections, and the outline of the PDF, are right only then. The built-in engine keeps what it leaves to itself, so it runs again while it asks for another run or its PDF still comes out different: mostly one run more than the installed program.
+- It runs again while what one run leaves for the next still changes, at most four times: the numbers of pages and sections, and the outline of the PDF, are right only then. The built-in engine keeps what it leaves to itself, so it runs again while it asks for another run or its PDF still comes out different: often one run more than the installed program.
 - A document cannot start programs of the computer (`-no-shell-escape`), and an error ends the run in place of waiting for an answer. The built-in engine is made that way.
 - A run of the installed program may take two minutes. The built-in engine is stopped when it has been still for two minutes: it is not still while it is handed a file.
 - A PDF that comes out the same as the one that is there, but for the time it was made, is not written again. So a vault that is synced or kept in version control does not get a changed file with every build.
@@ -96,16 +102,18 @@ The files of the service are used as they come: they are not checked against any
 - **Tried** in Obsidian 1.15.1 on a Mac with the `pdflatex` of TeX Live: a résumé of two pages with nine packages, built into the PDF beside its note and, with the property `pdf`, into one at the top of the vault, the same text as the PDF made from it elsewhere. A second build left the PDF as it was.
 - **Tried with the built-in engine** in Obsidian 1.15.1 on Linux (arm64) with no LaTeX installed: the same résumé, with the same text as a program reads it, the same outline, the same lines and pages, and each letter within about a third of a point (0.12 mm) of where the `pdflatex` of the Mac puts it: up and down the same, and sideways further off in some lines, after a space; a second build, which left the PDF as it was; a build with the network cut, from what was kept; a document with an error, which fails with the error and its line; a document that asks for `xelatex`; a document that takes in a `.tex` file, pictures and a `.bib` file from the folder of its note; and a document that never ends, which is stopped.
 - **On a Mac** with a `pdflatex` installed and Obsidian 1.15.1: the installed program is still what builds, and leaves the PDF that is there as it is; set to the built-in engine, the same résumé is built in 33 seconds the first time and in under a second after.
-- **0.1.3** in Obsidian 1.16.2 on a Mac, with the installed program and with the built-in engine: small documents of one and two pages, one of them taking in a `.tex` file and a picture from the folder of its note; a second build, which left the PDFs as they were; and a document with an error. With the installed program also a document that asks for `xelatex`.
-- **Not tried:** the commands by hand in the window, `lualatex`, Windows, and the installed program on Linux.
+- **0.1.4** in Obsidian 1.16.2 and 1.8.10 on a Mac, with the script of [Development](#development): both commands, both engines and the settings, in a vault whose folder has a comma, braces and a dollar sign in its name. A `.tex` file and a picture from the folder of the note, `xelatex` and `lualatex`, a second build, which left the PDFs as they were, a document with an error, and one with no pages.
+- **Not tried:** Windows, and the installed program on Linux.
 
 ## Development
 
 ```sh
 npm install
 npm run check   # types, lint, and the tests that need no Obsidian
-npm run build   # main.js, with the built-in engine inside: 833 kB
+npm run build   # main.js, with the built-in engine inside
 ```
+
+`e2e/obsidian.mjs` runs a build inside the desktop app of Obsidian, on a vault that it makes, and checks both engines through the debugging port of the app: `node e2e/obsidian.mjs <work folder> <folder with the two files> <Obsidian program> <label>`. It needs a TeX Live and the network.
 
 The built-in engine is two files of the SwiftLaTeX project, `swiftlatexpdftex.js` and `swiftlatexpdftex.wasm`. They are not in this repository. `src/pins.ts` names them as the site of SwiftLaTeX publishes them, by the commit that holds them, with the SHA-256 of each: a file that is anything else is refused, in the build and in the plugin.
 

@@ -78,8 +78,19 @@ describe("pdfPathOf and isLatexNote", () => {
 describe("errorOf and wantsAnotherRun", () => {
   it("finds the errors and where they are", () => {
     const log = "This is pdfTeX\n(./main.tex\n! LaTeX Error: File `fullpage.sty' not found.\n\nType X to quit\nl.12 \\usepackage\n               {titlesec}\n! Emergency stop.\n";
-    assert.equal(errorOf(log), "! LaTeX Error: File `fullpage.sty' not found.\n! Emergency stop.");
+    assert.equal(errorOf(log), "! LaTeX Error: File `fullpage.sty' not found.\nl.12 \\usepackage\n! Emergency stop.");
     assert.equal(errorOf("x\n./main.tex:7: Undefined control sequence.\nl.7 \\nope\n"), "./main.tex:7: Undefined control sequence.\nl.7 \\nope");
+  });
+
+  it("finds an error in a file of any kind, wherever it is", () => {
+    for (const file of ["./own.sty", "/Users/me/My Notes/refs/part one.tex", "C:/Notes/own.cls", "C:\\Notes\\part.tikz"]) {
+      assert.equal(errorOf(`(${file}\n${file}:2: Undefined control sequence.\n<recently read> \\nope\n\nl.2 \\nope\n`), `${file}:2: Undefined control sequence.\nl.2 \\nope`, file);
+    }
+  });
+
+  it("says that a document has no pages", () => {
+    assert.equal(errorOf("(main.aux) )\nNo pages of output.\nTranscript written on main.log.\n"), "The document has no pages: nothing in it is set on a page.");
+    assert.equal(errorOf("! Undefined control sequence.\nl.2 \\nope\nNo pages of output.\n"), "! Undefined control sequence.\nl.2 \\nope");
   });
 
   it("gives the end of what was written when no error is marked", () => {
